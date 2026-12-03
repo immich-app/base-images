@@ -17,7 +17,7 @@ ENV PGDATA=/var/lib/postgresql/data
 
 RUN apt-get update && \
     apt-get install -y wget && \
-    wget -nv -O /tmp/vchord.deb https://github.com/tensorchord/VectorChord/releases/download/$VECTORCHORD_TAG/postgresql-${PG_MAJOR%.*}-vchord_${VECTORCHORD_TAG#"v"}-1_${TARGETARCH}.deb && \
+    wget -nv -O /tmp/vchord.deb https://github.com/pgsty/vchord/releases/download/$VECTORCHORD_TAG/postgresql-${PG_MAJOR%.*}-vchord_${VECTORCHORD_TAG#"v"}-1_${TARGETARCH}.deb && \
     if [ -n "$PGVECTORS_TAG" ]; then \
         wget -nv -O /tmp/pgvectors.deb https://github.com/tensorchord/pgvecto.rs/releases/download/v$PGVECTORS_TAG/vectors-pg${PG_MAJOR%.*}_${PGVECTORS_TAG#"v"}_${TARGETARCH}$(if [ "$PGVECTORS_TAG" = '0.3.0' ]; then echo "_vectors"; fi).deb; \
         apt-get install -y /tmp/pgvectors.deb; \
@@ -42,8 +42,10 @@ RUN if [ -n "$UPGRADABLE_MAJORS" ]; then \
         apt-get install -y --no-install-recommends wget ca-certificates && \
         mkdir /tmp/debs /tmp/unpacked && cd /tmp/debs && \
         for major in $UPGRADABLE_MAJORS; do \
+            repo=pgsty/vchord tag=$VECTORCHORD_TAG && \
+            if [ "$major" = 14 ]; then repo=tensorchord/VectorChord tag=1.1.1; fi && \
             apt-get download postgresql-$major "postgresql-$major-pgvector=${PGVECTOR_TAG}-1.pgdg*" && \
-            wget -nv "https://github.com/tensorchord/VectorChord/releases/download/${VECTORCHORD_TAG}/postgresql-$major-vchord_${VECTORCHORD_TAG#v}-1_${TARGETARCH}.deb" || exit 1; \
+            wget -nv "https://github.com/$repo/releases/download/$tag/postgresql-$major-vchord_${tag#v}-1_${TARGETARCH}.deb" || exit 1; \
         done && \
         for deb in *.deb; do dpkg-deb -x "$deb" /tmp/unpacked || exit 1; done && \
         cd /tmp/unpacked/usr && \

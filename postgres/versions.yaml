@@ -1,12 +1,12 @@
 pg:
-  - "14"
   - "15"
   - "16"
   - "17"
   - "18"
+  - "19"
 vectorchord:
-  # renovate: datasource=github-releases depName=tensorchord/VectorChord
-  - &vectorchord "1.1.1"
+  # renovate: datasource=github-releases depName=pgsty/vchord
+  - &vectorchord "1.5.0"
 pgvector:
   # renovate: datasource=github-tags depName=pgvector/pgvector
   - &pgvector "0.8.7"
@@ -14,7 +14,7 @@ variant:
   - regular
 include:
   - variant: upgrade
-    pg: "18"
-    upgradable_majors: "14 15 16 17"
+    pg: "19"
+    upgradable_majors: "14 15 16 17 18"
     vectorchord: *vectorchord
     pgvector: *pgvector
