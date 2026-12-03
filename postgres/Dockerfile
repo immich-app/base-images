@@ -23,7 +23,7 @@ RUN apt-get update && \
         apt-get install -y /tmp/pgvectors.deb; \
         rm -f /tmp/pgvectors.deb; \
     fi && \
-    apt-get install -y /tmp/vchord.deb && \
+    apt-get install -y /tmp/vchord.deb "postgresql-${PG_MAJOR%.*}-pgvector=${PGVECTOR_TAG}-*" && \
     rm -f /tmp/vchord.deb && \
     apt-get remove -y wget && \
     apt-get autoremove -y && \
