@@ -216,6 +216,7 @@ RUN ./configure-apt.sh && \
   postgresql-client-16 \
   postgresql-client-17 \
   postgresql-client-18 \
+  postgresql-client-19 \
   pigz \
   libio-compress-brotli-perl \
   libwebp7 \
