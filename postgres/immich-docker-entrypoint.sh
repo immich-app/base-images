@@ -5,9 +5,20 @@ set -eo pipefail
 # shellcheck source=postgres/log.sh
 . /usr/local/bin/log.sh
 
-ROOT="$PGDATA"
+# upstream entrypoint runs the server for a command that starts with a flag
+if [[ "${1:-}" == -* ]]; then set -- postgres "$@"; fi
 
-fsdir="$ROOT"
+# if the volume is still mounted at the pre-18 path, keep the cluster on it in a $PG_MAJOR folder
+if ((PG_MAJOR >= 18)) && mountpoint -q /var/lib/postgresql/data && [[ "$PGDATA" == "/var/lib/postgresql/$PG_MAJOR/docker" ]]; then
+  export PGDATA="/var/lib/postgresql/data/$PG_MAJOR"
+fi
+
+# keep running a cluster in the data/$PG_MAJOR layout
+for previous in "$PGDATA/$PG_MAJOR" /var/lib/postgresql{/data,}/"$PG_MAJOR"; do
+  if [[ ! -s "$PGDATA/PG_VERSION" && -s "$previous/PG_VERSION" ]]; then export PGDATA="$previous"; fi
+done
+
+fsdir="$PGDATA"
 until [[ -d "$fsdir" ]]; do fsdir=$(dirname "$fsdir"); done
 fstype=$(stat -f -c %T "$fsdir")
 
@@ -24,33 +35,22 @@ case "$fstype" in
     ;;
 esac
 
+# shellcheck source=postgres/set-env.sh
+. /usr/local/bin/set-env.sh
+
 # only the -upgrade image ships this; as in upstream's entrypoint, only the server command runs it
 if [[ "${1:-}" == postgres && -x /usr/local/bin/major-upgrade.sh ]]; then
   /usr/local/bin/major-upgrade.sh
 fi
 
-# the first of these to hold a cluster keeps running in place; a new one is created in $ROOT/$PG_MAJOR,
-# or in $ROOT itself when that is already the stock image's folder for this major
-stock="/var/lib/postgresql/$PG_MAJOR/docker"
-if [[ -s "$ROOT/PG_VERSION" ]]; then
-  export PGDATA="$ROOT"
-elif [[ -s "$ROOT/$PG_MAJOR/PG_VERSION" ]]; then
-  export PGDATA="$ROOT/$PG_MAJOR"
-elif [[ -s "$stock/PG_VERSION" || "$ROOT" == "$stock" ]]; then
-  export PGDATA="$stock"
-else
-  export PGDATA="$ROOT/$PG_MAJOR"
-fi
-
-# upstream would initdb the new, empty $PGDATA even next to existing data
+# upstream only refuses to create a cluster next to an existing one when PGDATA is its default
 if [[ "${1:-}" == postgres && ! -s "$PGDATA/PG_VERSION" ]]; then
-  leftovers="$(find "$ROOT" -mindepth 1 -maxdepth 1 ! -name lost+found ! -name "$PG_MAJOR" -printf ' %f' 2>/dev/null || true)"
-  if [[ -n "$leftovers" ]]; then
-    message=("$ROOT holds no PostgreSQL $PG_MAJOR cluster, but it is not empty:$leftovers"
-      "A new cluster is only created in an empty location. If this is the wrong location, fix the volume mapping.")
-    if [[ -x /usr/local/bin/major-upgrade.sh ]]; then message+=("If one of these is an older cluster to upgrade, set PGDATAOLD to its path."); fi
-    die "${message[@]}"
-  fi
+  for dir in /var/lib/postgresql{,/data}{,/[0-9][0-9]} /var/lib/postgresql/[0-9][0-9]/docker{,/[0-9][0-9]}; do
+    if [[ -s "$dir/PG_VERSION" ]]; then
+      die "Found PostgreSQL $(cat "$dir/PG_VERSION") in $dir, but no cluster in $PGDATA. A new cluster is not created next to an existing one." \
+        "To upgrade that cluster, use the -upgrade variant of this image. Otherwise, set PGDATA to the cluster to run, or move the other one out of the volume."
+    fi
+  done
 fi
 
 : "${DB_STORAGE_TYPE:=SSD}"
@@ -59,14 +59,11 @@ case "${DB_STORAGE_TYPE^^}" in
   SSD|HDD)
     log "Using ${DB_STORAGE_TYPE^^} storage"
     cp -n --preserve=mode "/var/postgresql-conf-tpl/postgresql.${DB_STORAGE_TYPE,,}.conf" /etc/postgresql/postgresql.conf
-    sed -i "s@##PGDATA@$PGDATA@" /etc/postgresql/postgresql.conf; \
+    sed -i "s@##PGDATA@$PGDATA@" /etc/postgresql/postgresql.conf
     ;;
   *)
     die "DB_STORAGE_TYPE must be set to 'SSD' or 'HDD'"
     ;;
 esac
-
-# shellcheck source=postgres/set-env.sh
-. /usr/local/bin/set-env.sh
 
 exec /usr/local/bin/docker-entrypoint.sh "$@"
