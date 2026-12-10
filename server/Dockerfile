@@ -171,11 +171,11 @@ FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2
 ARG DEBIAN_FRONTEND=noninteractive
 
 # renovate: datasource=custom.intel-igc depName=intel/intel-graphics-compiler
-ARG IGC_VERSION=2.38.2+22051
+ARG IGC_VERSION=2.43.9+23453
 # renovate: datasource=custom.intel-opencl-icd depName=intel/compute-runtime
-ARG COMPUTE_RUNTIME_VERSION=26.27.39122.11-0
+ARG COMPUTE_RUNTIME_VERSION=26.44.40734.8-0
 # renovate: datasource=custom.intel-gmmlib depName=intel/compute-runtime
-ARG GMMLIB_VERSION=22.10.0
+ARG GMMLIB_VERSION=22.10.2
 
 WORKDIR /build
 
