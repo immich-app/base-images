@@ -12,8 +12,6 @@ ARG TARGETARCH
 ARG UPGRADABLE_MAJORS=""
 
 ENV DB_STORAGE_TYPE=SSD
-# the mount point for every major; the entrypoint picks the cluster's folder inside it
-ENV PGDATA=/var/lib/postgresql/data
 
 RUN apt-get update && \
     apt-get install -y wget && \
