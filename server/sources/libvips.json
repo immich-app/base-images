@@ -1,6 +1,6 @@
 {
   "name": "libvips",
   "repository": "libvips/libvips",
-  "version": "8.19.0-rc3",
-  "revision": "3e7d54a55ca84a10e819ef94aa514956109ddd3c"
+  "version": "8.19.0",
+  "revision": "137905684a6826c2a52430a5e513f87f52c524a6"
 }
