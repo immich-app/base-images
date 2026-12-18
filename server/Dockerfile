@@ -235,7 +235,9 @@ RUN ./configure-apt.sh && \
   CR_TAG="${COMPUTE_RUNTIME_VERSION%-*}" && \
   wget "https://github.com/intel/intel-graphics-compiler/releases/download/v${IGC_TAG}/intel-igc-core-2_${IGC_VERSION}_amd64.deb" && \
   wget "https://github.com/intel/intel-graphics-compiler/releases/download/v${IGC_TAG}/intel-igc-opencl-2_${IGC_VERSION}_amd64.deb" && \
-  wget "https://github.com/intel/compute-runtime/releases/download/${CR_TAG}/intel-opencl-icd_${COMPUTE_RUNTIME_VERSION}_amd64.deb" &&  \
+  wget "https://github.com/intel/compute-runtime/releases/download/${CR_TAG}/intel-opencl-icd_${COMPUTE_RUNTIME_VERSION}_amd64.deb" && \
+  # OpenCL on Nova Lake requires the Intel Level Zero driver.
+  wget "https://github.com/intel/compute-runtime/releases/download/${CR_TAG}/libze-intel-gpu1_${COMPUTE_RUNTIME_VERSION}_amd64.deb" && \
   # Shared libigdgmm1
   wget -nv "https://github.com/intel/compute-runtime/releases/download/${CR_TAG}/libigdgmm12_${GMMLIB_VERSION}_amd64.deb" && \
   dpkg -i *.deb && \
