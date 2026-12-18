@@ -117,16 +117,27 @@ drop_vchord_from_old_cluster() { # pg_upgrade cannot transfer it across vchord v
 }
 
 transfer_with_pg_upgrade() {
+  local mode=--copy-file-range
   log "Transferring $OLD_MAJOR -> $NEW_MAJOR"
-  (cd "$WORK" && "$NEW_BIN/pg_upgrade" --copy-file-range \
-    --old-bindir="$OLD_BIN" --new-bindir="$NEW_BIN" \
-    --old-datadir="$OLD_CLUSTER" --new-datadir="$STAGED_CLUSTER" \
-    --socketdir="$WORK" >"$WORK/pg_upgrade.log" 2>&1) || {
+  while true; do
+    if (cd "$WORK" && LC_MESSAGES=C "$NEW_BIN/pg_upgrade" "$mode" \
+      --old-bindir="$OLD_BIN" --new-bindir="$NEW_BIN" \
+      --old-datadir="$OLD_CLUSTER" --new-datadir="$STAGED_CLUSTER" \
+      --socketdir="$WORK" >"$WORK/pg_upgrade.log" 2>&1); then
+      return
+    fi
+    if [[ $mode == --copy-file-range ]] && grep -q 'could not copy file range' "$WORK/pg_upgrade.log"; then
+      warn "copy_file_range is not supported on this host/filesystem; retrying with --copy"
+      rm -rf "$STAGED_CLUSTER"
+      init_staged_cluster
+      mode=--copy
+      continue
+    fi
     cat "$WORK/pg_upgrade.log"
     find "$STAGED_CLUSTER/pg_upgrade_output.d" -type f \( -name '*.log' -o -name '*.txt' \) -exec tail -n 20 -v {} + || true
     rm -rf "$STAGED_CLUSTER"
     die "pg_upgrade failed; try again after addressing the above issues"
-  }
+  done
 }
 
 copy_config_files() {
