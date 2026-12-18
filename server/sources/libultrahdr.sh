@@ -18,6 +18,7 @@ cmake \
   -DUHDR_BUILD_FUZZERS=OFF \
   -DUHDR_BUILD_JAVA=OFF \
   -DUHDR_ENABLE_HEIF=OFF \
+  -DUHDR_MAX_DIMENSION=65500 \
   ..
 echo "Building libultrahdr using $(nproc) threads"
 cmake --build . -- -j"$(nproc)"
