@@ -42,6 +42,7 @@ RUN ./configure-apt.sh && \
   libopenjp2-7-dev \
   librsvg2-dev \
   libspng-dev \
+  libtiff-dev \
   meson \
   ninja-build \
   pkg-config \
@@ -207,6 +208,7 @@ RUN ./configure-apt.sh && \
   libopenjp2-7 \
   librsvg2-2 \
   libspng0 \
+  libtiff6 \
   tini \
   wget \
   zlib1g \
