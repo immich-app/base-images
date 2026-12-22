@@ -171,7 +171,7 @@ FROM node:26.15.1-trixie-slim@sha256:4c639e467eb49f2898bf18c790355d70dbc50d4b179
 ARG DEBIAN_FRONTEND=noninteractive
 
 # renovate: datasource=custom.intel-igc depName=intel/intel-graphics-compiler
-ARG IGC_VERSION=2.43.9+23453
+ARG IGC_VERSION=2.44.5+23801
 # renovate: datasource=custom.intel-opencl-icd depName=intel/compute-runtime
 ARG COMPUTE_RUNTIME_VERSION=26.44.40734.8-0
 # renovate: datasource=custom.intel-gmmlib depName=intel/compute-runtime
