@@ -9,7 +9,7 @@ vectorchord:
   - &vectorchord "1.5.0"
 pgvector:
   # renovate: datasource=github-tags depName=pgvector/pgvector
-  - &pgvector "0.8.7"
+  - &pgvector "1.0.0"
 variant:
   - regular
 include:
