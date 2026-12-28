@@ -202,9 +202,7 @@ RUN ./configure-apt.sh && \
   libgomp1 \
   libgsf-1-114 \
   liblcms2-2 \
-  liblqr-1-0 \
   libltdl7 \
-  libopenexr-3-1-30 \
   libopenjp2-7 \
   librsvg2-2 \
   libspng0 \
